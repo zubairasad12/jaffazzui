@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:uijaffazapp/homepage.dart';
-import 'package:uijaffazapp/screens/my_order_screen.dart';
 
 class DetailsScreen extends StatefulWidget {
   const DetailsScreen({super.key});
@@ -8,36 +6,28 @@ class DetailsScreen extends StatefulWidget {
   @override
   State<DetailsScreen> createState() => _DetailsScreenState();
 }
-
 class _DetailsScreenState extends State<DetailsScreen> {
   int quantity = 1;
-
   @override
   Widget build(BuildContext context) {
     final green = Theme.of(context).primaryColor;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF2F2F2),
       body: SafeArea(
         child: Column(
           children: [
-            
+            /// 🔝 TOP BAR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                 IconButton(
-  icon: const Icon(Icons.arrow_back),
-  onPressed: () {
-    Navigator.pushReplacement(
-      context,
-       MaterialPageRoute(
-        builder: (_) => const HomeScreen(),
-      ),
-    );
-  },
-),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () {
+                      Navigator.pop(context); // ✅ correct back
+                    },
+                  ),
                   const Text(
                     "Details",
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -46,14 +36,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 10),
-                    Image.asset(
+
+            /// 🍔 PRODUCT IMAGE
+            Image.asset(
               'assets/images/burger1.png',
               height: 180,
               fit: BoxFit.contain,
             ),
-            const SizedBox(height: 12),
+
             const SizedBox(height: 16),
+
+            /// ⬜ DETAILS CARD
             Expanded(
               child: Container(
                 width: double.infinity,
@@ -73,7 +68,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         "Popular Hamburger",
                         style: TextStyle(color: Colors.grey),
                       ),
+
                       const SizedBox(height: 6),
+
+                      /// TITLE + PRICE
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -97,11 +95,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
                       const SizedBox(height: 8),
 
-                    
+                      /// ⭐ RATING
                       Row(
                         children: const [
-                          Icon(Icons.star,
-                              color: Colors.green, size: 18),
+                          Icon(Icons.star, color: Colors.green, size: 18),
                           SizedBox(width: 4),
                           Text("5.0"),
                           SizedBox(width: 6),
@@ -114,7 +111,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
                       const SizedBox(height: 16),
 
-                    
+                      /// 📄 DESCRIPTION
                       const Text(
                         "Description",
                         style: TextStyle(fontWeight: FontWeight.bold),
@@ -122,35 +119,27 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       const SizedBox(height: 6),
                       const Text(
                         "In a bowl, mix ground beef, egg, onion, bread crumbs, "
-                        "Worcestershire, garlic, 1/2 teaspoon salt, and 1/4 teaspoon pepper "
-                        "until well blended. Divide mixture into four equal portions and "
-                        "shape each into a patty about 4 inches wide.\n\n"
-                        "Lay burgers on a oiled barbecue grill or solid bed of hot coals "
-                        "and cook burgers until no longer pink inside, turning once, about "
-                        "5 minutes per side. Remove from grill.\n\n"
-                        "Lay buns cut side down on grill and cook until lightly toasted, "
-                        "30 seconds to 1 minute. Spread mayonnaise and ketchup on bun bottoms. "
-                        "Add lettuce, tomato, burger, onion, and salt and pepper to taste.",
-                        style: TextStyle(
-                          color: Colors.grey,
-                          height: 1.4,
-                        ),
+                        "Worcestershire, garlic, salt and pepper until well blended. "
+                        "Shape into patties and grill until perfectly cooked.\n\n"
+                        "Serve with toasted buns, lettuce, tomato and sauces "
+                        "for a delicious experience.",
+                        style: TextStyle(color: Colors.grey, height: 1.4),
                       ),
 
                       const SizedBox(height: 20),
 
-                    
+                      /// ➕➖ QUANTITY
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 6),
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30),
-                              border: Border.all(
-                                color: Colors.grey.shade300,
-                              ),
+                              border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -166,7 +155,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
                                 Text(
                                   "$quantity",
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.add),
@@ -177,8 +167,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
                               ],
                             ),
                           ),
-                          Row(
-                            children: const [
+                          const Row(
+                            children: [
                               Icon(Icons.check_circle,
                                   color: Colors.green, size: 18),
                               SizedBox(width: 6),
@@ -188,64 +178,39 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         ],
                       ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
 
-                      
-                      Row(
-                        children: [
-                          Container(
-                            height: 45,
-                            width: 45,
-                            decoration: BoxDecoration(
+                      /// 🟢 ACTION BUTTON
+                      SizedBox(
+                        width: double.infinity,
+                        height: 45,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: green,
+                            shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: green),
-                            ),
-                            child: Icon(
-                              Icons.shopping_bag,
-                              color: green,
                             ),
                           ),
-                          const SizedBox(width: 12),
-Expanded(
-  child: InkWell(
-    borderRadius: BorderRadius.circular(16),
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const MyOrderScreen(),
-        ),
-      );
-    },
-    child: Container(
-      height: 45,
-      decoration: BoxDecoration(
-        color: green,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Center(
-        child: Text(
-          "Place Order",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    ),
-  ),
-),
-
-                        ],
+                          onPressed: () {
+                            Navigator.pop(context); // ✅ back to Home
+                          },
+                          child: const Text(
+                            "Back to Home",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-           ),
+              ),
             ),
           ],
         ),
       ),
     );
   }
-}     
+}

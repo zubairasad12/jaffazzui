@@ -1,15 +1,77 @@
+import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:uijaffazapp/screens/login.dart';
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
+
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
+
 class _RegisterScreenState extends State<RegisterScreen> {
-  @override
   bool isChecked = false;
-  // ignore: annotate_overrides
+  bool loading = false;
+
+  // controllers
+  final TextEditingController nameCtrl = TextEditingController();
+  final TextEditingController emailCtrl = TextEditingController();
+  final TextEditingController passCtrl = TextEditingController();
+
+  // 🔗 REGISTER API
+  Future<void> registerUser() async {
+    if (!isChecked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please accept terms & privacy policy")),
+      );
+      return;
+    }
+
+    setState(() => loading = true);
+
+    try {
+      final response = await http.post(
+        Uri.parse("http://127.0.0.1:8000/api/register"),
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode({
+          "name": nameCtrl.text,
+          "email": emailCtrl.text,
+          "password": passCtrl.text,
+          "password_confirmation": passCtrl.text,
+        }),
+      );
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("✅ Register Successful")),
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data['message'] ?? "Registration failed")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e")),
+      );
+    }
+
+    setState(() => loading = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
@@ -40,6 +102,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Image.asset('assets/images/chef.png', height: 140),
                     const SizedBox(height: 10),
+
+                    // tabs
                     Container(
                       height: 50,
                       decoration: BoxDecoration(
@@ -67,7 +131,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                           Expanded(
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(30),
                               onTap: () {
                                 Navigator.push(
                                   context,
@@ -87,44 +150,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ],
                       ),
                     ),
+
                     const SizedBox(height: 20),
-                    _inputField("Full Name", "Full Name"),
+                    _inputField("Full Name", "Full Name", controller: nameCtrl),
                     const SizedBox(height: 14),
-                    _inputField("Email Address", "Email Address"),
+                    _inputField("Email Address", "Email Address", controller: emailCtrl),
                     const SizedBox(height: 14),
-                    _inputField("Password", "Password", isPassword: true),
+                    _inputField(
+                      "Password",
+                      "Password",
+                      isPassword: true,
+                      controller: passCtrl,
+                    ),
+
                     const SizedBox(height: 12),
                     Row(
                       children: [
                         Checkbox(
-                          value: isChecked, // true / false
+                          value: isChecked,
                           onChanged: (value) {
-                            setState(() {
-                              isChecked = value!; // update state
-                            });
+                            setState(() => isChecked = value!);
                           },
                         ),
-                        Expanded(
-                          child: RichText(
-                            text: const TextSpan(
-                              style: TextStyle(color: Colors.black),
-                              children: [
-                                TextSpan(text: "I agree to "),
-                                TextSpan(
-                                  text: "Terms",
-                                  style: TextStyle(color: Colors.deepOrange),
-                                ),
-                                TextSpan(text: " and "),
-                                TextSpan(
-                                  text: "Privacy Policy",
-                                  style: TextStyle(color: Colors.deepOrange),
-                                ),
-                              ],
-                            ),
-                          ),
+                        const Expanded(
+                          child: Text("I agree to Terms and Privacy Policy"),
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 16),
                     Container(
                       height: 50,
@@ -138,27 +191,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      child: Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(30),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const LoginScreen(),
-                              ),
-                            );
-                          },
-                          child: const Center(
-                            child: Text(
-                              "Register",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(30),
+                        onTap: loading ? null : registerUser,
+                        child: Center(
+                          child: loading
+                              ? const CircularProgressIndicator(color: Colors.white)
+                              : const Text(
+                                  "Register",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
@@ -172,19 +218,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  Widget _inputField(String label, String hint, {bool isPassword = false}) {
+  Widget _inputField(
+    String label,
+    String hint, {
+    bool isPassword = false,
+    required TextEditingController controller,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label),
         const SizedBox(height: 6),
         TextField(
+          controller: controller,
           obscureText: isPassword,
           decoration: InputDecoration(
             hintText: hint,
             filled: true,
             fillColor: Colors.grey.shade100,
-            suffixIcon: isPassword ? const Icon(Icons.visibility_off) : null,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
               borderSide: BorderSide.none,

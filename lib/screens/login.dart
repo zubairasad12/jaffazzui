@@ -1,23 +1,78 @@
+import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:uijaffazapp/colors/color_picker_screen.dart';
 import 'package:uijaffazapp/homepage.dart';
 import 'package:uijaffazapp/screens/register_screen.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
+ 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  bool check = false;
+  // controllers
+  final TextEditingController emailCtrl = TextEditingController();
+  final TextEditingController passCtrl = TextEditingController();
+
+  bool loading = false;
+  bool rememberMe = false;
+
+  // 🔗 LOGIN API
+  Future<void> loginUser() async {
+    setState(() => loading = true);
+
+    try {
+      final response = await http.post(
+        Uri.parse("http://127.0.0.1:8000/api/login"), // emulator
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode({
+          "email": emailCtrl.text,
+          "password": passCtrl.text,
+        }),
+      );
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        // agar token aata hai to yahan mil jayega
+        // final token = data['token'];
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("✅ Login Successful")),
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data['message'] ?? "Invalid credentials")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e")),
+      );
+    }
+
+    setState(() => loading = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
-        
         children: [
-         
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
@@ -36,32 +91,28 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  // ignore: deprecated_member_use
                   color: Colors.white.withOpacity(0.85),
                   borderRadius: BorderRadius.circular(24),
                 ),
-                
                 child: Column(
-                  
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                     Align(
-      alignment: Alignment.topRight,
-      child: IconButton(
-        icon: const Icon(
-          Icons.color_lens,
-          color: Colors.black,
-        ),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ColorPickerScreen(),
-            ),
-          );
-        },
-      ),
-    ),
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.color_lens, color: Colors.black),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ColorPickerScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    // tabs
                     Container(
                       height: 50,
                       decoration: BoxDecoration(
@@ -106,24 +157,37 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                     ),
+
                     const SizedBox(height: 20),
-                    _inputField("Email", "Alex.David@gmail.com"),
-
+                    _inputField(
+                      "Email",
+                      "Alex.David@gmail.com",
+                      controller: emailCtrl,
+                    ),
                     const SizedBox(height: 14),
+                    _inputField(
+                      "Password",
+                      "••••••••",
+                      isPassword: true,
+                      controller: passCtrl,
+                    ),
 
-                    _inputField("Password", "••••••••", isPassword: true),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Checkbox(value: false, onChanged: (_) {}),
+                        Checkbox(
+                          value: rememberMe,
+                          onChanged: (v) => setState(() => rememberMe = v ?? false),
+                        ),
                         const Text("Remember Me"),
                         const Spacer(),
-                        Text(
+                        const Text(
                           "Forgot Password ?",
                           style: TextStyle(color: Colors.deepOrange),
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 16),
                     Container(
                       height: 50,
@@ -134,30 +198,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      child: Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(30),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const HomeScreen(),
-                              ),
-                            );
-                          },
-                          child: const Center(
-                            child: Text(
-                              "log In",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(30),
+                        onTap: loading ? null : loginUser,
+                        child: Center(
+                          child: loading
+                              ? const CircularProgressIndicator(color: Colors.white)
+                              : const Text(
+                                  "log In",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 20),
                     const Text("Or"),
                     const SizedBox(height: 16),
@@ -180,13 +238,19 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _inputField(String label, String hint, {bool isPassword = false}) {
+  Widget _inputField(
+    String label,
+    String hint, {
+    bool isPassword = false,
+    required TextEditingController controller,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label),
         const SizedBox(height: 6),
         TextField(
+          controller: controller,
           obscureText: isPassword,
           decoration: InputDecoration(
             hintText: hint,
@@ -210,7 +274,6 @@ class _LoginScreenState extends State<LoginScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
-          // ignore: deprecated_member_use
           BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
         ],
       ),

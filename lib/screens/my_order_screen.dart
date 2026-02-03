@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:uijaffazapp/screens/details_screen.dart';
+
 
 class MyOrderScreen extends StatefulWidget {
-  const MyOrderScreen({super.key});
+  final List<CartItem> cartItems;
+
+  const MyOrderScreen({super.key, required this.cartItems});
 
   @override
   State<MyOrderScreen> createState() => _MyOrderScreenState();
 }
 
 class _MyOrderScreenState extends State<MyOrderScreen> {
-  int qty1 = 0;
-  int qty2 = 0;
-  int qty3 = 0;
-
   @override
   Widget build(BuildContext context) {
     final green = Theme.of(context).primaryColor;
+
+    final bool isEmpty = widget.cartItems.isEmpty;
+
+    final double total = widget.cartItems.fold(
+      0,
+      (sum, item) => sum + item.total,
+    );
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -28,18 +33,10 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                 IconButton(
-  icon:  const Icon(Icons.arrow_back),
-  onPressed: () {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const DetailsScreen(),
-      ),
-    );
-  },
-),
-
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                   const Text(
                     "My Order",
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -51,112 +48,99 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
 
             const SizedBox(height: 10),
 
-            /// 🧾 ORDER LIST
+            /// 🧾 CONTENT
             Expanded(
-              child: ListView(
+              child: isEmpty
+                  ? _emptyCartUI()
+                  : ListView.builder(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: widget.cartItems.length,
+                      itemBuilder: (context, index) {
+                        final item = widget.cartItems[index];
+                        return _orderItem(
+                          item: item,
+                          green: green,
+                          onAdd: () {
+                            setState(() => item.quantity++);
+                          },
+                          onRemove: () {
+                            setState(() {
+                              if (item.quantity > 1) {
+                                item.quantity--;
+                              } else {
+                                widget.cartItems.removeAt(index);
+                              }
+                            });
+                          },
+                        );
+                      },
+                    ),
+            ),
+
+            /// 💰 TOTAL (sirf tab jab cart empty na ho)
+            if (!isEmpty)
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  orderItem(
-                    image: "assets/images/burger1.png",
-                    title: "Cheese Burger",
-                    price: "\$2.55",
-                    qty: qty1,
-                    onAdd: () => setState(() => qty1++),
-                    onRemove: () {
-                      if (qty1 > 1) setState(() => qty1--);
-                    },
-                    green: green,
-                  ),
-                  orderItem(
-                    image: "assets/images/pizza.png",
-                    title: "Italian Pizza",
-                    price: "\$8.24",
-                    qty: qty2,
-                    onAdd: () => setState(() => qty2++),
-                    onRemove: () {
-                      if (qty2 > 1) setState(() => qty2--);
-                    },
-                    green: green,
-                  ),
-                  orderItem(
-                    image: "assets/images/burger2.png",
-                    title: "Classic Burger",
-                    price: "\$5.10",
-                    qty: qty3,
-                    onAdd: () => setState(() => qty3++),
-                    onRemove: () {
-                      if (qty3 > 1) setState(() => qty3--);
-                    },
-                    green: green,
-                  ),
-                ],
-              ),
-            ),
-
-            /// 💰 TOTAL
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  const Divider(),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Text(
-                        "Total",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        "\$18.44",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  /// 🟢 CHECKOUT BUTTON
-                  Container(
-                    height: 55,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: green,
-                      borderRadius: BorderRadius.circular(16),
+                child: Column(
+                  children: [
+                    const Divider(),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment:
+                          MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Total",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          "\$${total.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ],
                     ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      "Proceed to Checkout",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(height: 20),
+                    Container(
+                      height: 55,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: green,
+                        borderRadius:
+                            BorderRadius.circular(16),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        "Proceed to Checkout",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  /// 🧾 SINGLE ORDER ITEM
-  Widget orderItem({
-    required String image,
-    required String title,
-    required String price,
-    required int qty,
+  /// 🧾 SINGLE ITEM
+  Widget _orderItem({
+    required CartItem item,
+    required Color green,
     required VoidCallback onAdd,
     required VoidCallback onRemove,
-    required Color green,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -164,67 +148,88 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
             blurRadius: 10,
           ),
         ],
+        color: Colors.white,
       ),
       child: Row(
         children: [
-          Image.asset(
-            image,
-            height: 60,
-            width: 60,
-          ),
+          Image.asset(item.image, height: 60, width: 60),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
+                Text(item.title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove, size: 16),
-                        onPressed: onRemove,
-                      ),
-                      Text(
-                        "$qty",
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add, size: 16),
-                        onPressed: onAdd,
-                      ),
-                    ],
-                  ),
+                Row(
+                  children: [
+                    IconButton(
+                      icon:
+                          const Icon(Icons.remove, size: 16),
+                      onPressed: onRemove,
+                    ),
+                    Text("${item.quantity}",
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold)),
+                    IconButton(
+                      icon:
+                          const Icon(Icons.add, size: 16),
+                      onPressed: onAdd,
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Icon(Icons.favorite_border),
-              const SizedBox(height: 20),
-              Text(
-                price,
-                style: TextStyle(
-                  color: green,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+          Text(
+            "\$${item.total.toStringAsFixed(2)}",
+            style: TextStyle(
+              color: green,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),
     );
   }
+
+  /// 🛒 EMPTY CART UI
+  Widget _emptyCartUI() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: const [
+          Icon(Icons.shopping_cart_outlined,
+              size: 80, color: Colors.grey),
+          SizedBox(height: 16),
+          Text(
+            "Your cart is empty",
+            style: TextStyle(
+                fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 6),
+          Text(
+            "Add some delicious food 🍔🍕",
+            style: TextStyle(color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+}
+class CartItem {
+  final String title;
+  final String image;
+  final double price;
+  int quantity;
+
+  CartItem({
+    required this.title,
+    required this.image,
+    required this.price,
+    this.quantity = 1,
+  });
+
+  double get total => price * quantity;
 }

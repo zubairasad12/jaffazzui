@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:uijaffazapp/homepage.dart';
-import 'package:uijaffazapp/screens/my_order_screen.dart';
 
 class PizzaDetailscreen extends StatefulWidget {
   const PizzaDetailscreen({super.key});
@@ -21,6 +19,7 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
       body: SafeArea(
         child: Column(
           children: [
+            /// 🔝 TOP BAR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
@@ -29,10 +28,7 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
                   IconButton(
                     icon: const Icon(Icons.arrow_back),
                     onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (_) => const HomeScreen()),
-                      );
+                      Navigator.pop(context); // ✅ correct back
                     },
                   ),
                   const Text(
@@ -43,32 +39,35 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 10),
+
+            /// 🍕 IMAGE
             Image.asset(
               'assets/images/pizza.png',
               height: 180,
               fit: BoxFit.contain,
             ),
-            const SizedBox(height: 12),
+
             const SizedBox(height: 16),
+
+            /// ⬜ DETAILS CARD
             Expanded(
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(30),
+                  ),
                 ),
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "",
-                        style: TextStyle(color: Colors.grey),
-                      ),
-                      const SizedBox(height: 6),
+                      /// TITLE + PRICE
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -92,6 +91,7 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
 
                       const SizedBox(height: 8),
 
+                      /// ⭐ RATING
                       Row(
                         children: const [
                           Icon(Icons.star, color: Colors.green, size: 18),
@@ -107,27 +107,24 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
 
                       const SizedBox(height: 16),
 
+                      /// 📄 DESCRIPTION
                       const Text(
                         "Description",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        "In a bowl, mix ground beef, egg, onion, bread crumbs, "
-                        "Worcestershire, garlic, 1/2 teaspoon salt, and 1/4 teaspoon pepper "
-                        "until well blended. Divide mixture into four equal portions and "
-                        "shape each into a patty about 4 inches wide.\n\n"
-                        "Lay burgers on a oiled barbecue grill or solid bed of hot coals "
-                        "and cook burgers until no longer pink inside, turning once, about "
-                        "5 minutes per side. Remove from grill.\n\n"
-                        "Lay buns cut side down on grill and cook until lightly toasted, "
-                        "30 seconds to 1 minute. Spread mayonnaise and ketchup on bun bottoms. "
-                        "Add lettuce, tomato, burger, onion, and salt and pepper to taste.",
+                        "Freshly baked crispy pizza with rich cheese and "
+                        "delicious toppings. Perfectly cooked to give you "
+                        "the best taste experience.\n\n"
+                        "Made with premium ingredients and served hot "
+                        "for maximum flavor.",
                         style: TextStyle(color: Colors.grey, height: 1.4),
                       ),
 
                       const SizedBox(height: 20),
 
+                      /// ➕➖ QUANTITY
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -166,13 +163,10 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
                               ],
                             ),
                           ),
-                          Row(
-                            children: const [
-                              Icon(
-                                Icons.check_circle,
-                                color: Colors.green,
-                                size: 18,
-                              ),
+                          const Row(
+                            children: [
+                              Icon(Icons.check_circle,
+                                  color: Colors.green, size: 18),
                               SizedBox(width: 6),
                               Text("Free Shipping"),
                             ],
@@ -180,50 +174,30 @@ class _PizzaDetailscreenState extends State<PizzaDetailscreen> {
                         ],
                       ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
 
-                      Row(
-                        children: [
-                          Container(
-                            height: 45,
-                            width: 45,
-                            decoration: BoxDecoration(
+                      /// 🟢 ACTION BUTTON
+                      SizedBox(
+                        width: double.infinity,
+                        height: 45,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: green,
+                            shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: green),
-                            ),
-                            child: Icon(Icons.shopping_bag, color: green),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const MyOrderScreen(),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                height: 45,
-                                decoration: BoxDecoration(
-                                  color: green,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    "Place Order",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
-                        ],
+                          onPressed: () {
+                            Navigator.pop(context); // ✅ go back to Home
+                          },
+                          child: const Text(
+                            "Back to Home",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
