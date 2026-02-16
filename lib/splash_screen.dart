@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:uijaffazapp/homepage.dart';
 import 'package:uijaffazapp/screens/login.dart';
 
 class SplashScreen extends StatefulWidget {

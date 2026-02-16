@@ -152,7 +152,15 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
       ),
       child: Row(
         children: [
-          Image.asset(item.image, height: 60, width: 60),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              item.image,
+              height: 60,
+              width: 60,
+              fit: BoxFit.cover,
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

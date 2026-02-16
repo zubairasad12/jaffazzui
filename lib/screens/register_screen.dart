@@ -33,7 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:8000/api/register"),
+        Uri.parse("https:http://127.0.0.1:8000/api/register"),
         headers: {
           "Accept": "application/json",
           "Content-Type": "application/json",

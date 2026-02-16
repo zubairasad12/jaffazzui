@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:uijaffazapp/screens/chicken_detailscreen.dart';
-import 'package:uijaffazapp/screens/details_screen.dart';
-import 'package:uijaffazapp/screens/fries_detailscreen.dart';
 import 'package:uijaffazapp/screens/login.dart';
 import 'package:uijaffazapp/screens/my_order_screen.dart';
-import 'package:uijaffazapp/screens/pizza_detailscreen.dart';
+import 'package:uijaffazapp/services/api_services.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,23 +12,35 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final List<CartItem> cartItems = [];
-  void logout() {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+
+  List categories = [];
+  List foodItems = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
   }
-  Widget buildLogoutButton() {
-    return IconButton(
-      onPressed: logout,
-      icon: const Icon(Icons.logout),
-    );
+
+  Future<void> loadData() async {
+    try {
+      final catData = await ApiService.fetchCategories();
+      final foodData = await ApiService.fetchFoodItems();
+
+      setState(() {
+        categories = catData;
+        foodItems = foodData;
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint("API ERROR: $e");
+      setState(() => isLoading = false);
+    }
   }
 
   void addToCart(CartItem item) {
     final index = cartItems.indexWhere((e) => e.title == item.title);
-
     setState(() {
       if (index >= 0) {
         cartItems[index].quantity++;
@@ -40,19 +49,32 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final Color primaryGreen = Theme.of(context).primaryColor;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2F2F2),
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
+            },
+          ),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 0,
         selectedItemColor: primaryGreen,
         unselectedItemColor: Colors.grey,
         onTap: (index) {
           if (index == 2) {
-            // 🛒 Cart icon index
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -65,412 +87,94 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.home), label: ''),
           BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: ''),
           BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_outlined),
-            label: '',
-          ),
+              icon: Icon(Icons.shopping_cart_outlined), label: ''),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: ''),
         ],
       ),
-
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// 🔝 HEADER
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Icon(Icons.tune),
-                  const CircleAvatar(
-                    radius: 18,
-                    backgroundImage: AssetImage('assets/images/profile.png'),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              const Text(
-                "Hi Mr. Micheal King,",
-                style: TextStyle(color: Colors.grey),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                "Welcome Back!",
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 16),
-
-              /// 🔍 SEARCH BAR
-              Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: const TextField(
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.search),
-
-                    hintText: "Search here...",
-                    border: InputBorder.none,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              /// 🍔 CATEGORY TITLE
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "Food Category",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    "See All",
-                    style: TextStyle(
-                      color: primaryGreen,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              SizedBox(
-                height: 30,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: const [
-                    CategoryChip(
-                      title: "burger",
-                      style: TextStyle(color: Color.fromARGB(255, 236, 104, 4)),
-                    ),
-                    CategoryChip(
-                      title: "Fries",
-                      style: TextStyle(color: Color.fromARGB(255, 224, 89, 6)),
-                    ),
-                    CategoryChip(
-                      title: "Pizza",
-                      style: TextStyle(color: Color.fromARGB(255, 238, 128, 3)),
-                    ),
-                    CategoryChip(
-                      title: "Chicken",
-                      style: TextStyle(color: Color.fromARGB(255, 231, 126, 5)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                "Popular",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 12),
-              Expanded(
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 13,
-                  crossAxisSpacing: 13,
-                  childAspectRatio: 0.72,
+          child: isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                    const SizedBox(height: 10),
 
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const PizzaDetailscreen(),
-                          ),
-                        );
-                      },
+                    const Text(
+                      "Food Category",
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 12),
 
-                      child: ProductCard(
-                        title: "Crispy Pizza",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/pizza.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy Pizza",
-                              image: 'assets/images/pizza.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
+                    /// 🔥 Categories
+                    SizedBox(
+                      height: 30,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: categories.length,
+                        itemBuilder: (context, index) {
+                          final cat = categories[index];
+                          return CategoryChip(
+                            title: cat['name'],
                           );
                         },
                       ),
                     ),
 
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                    const SizedBox(height: 20),
 
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const DetailsScreen(),
-                          ),
-                        );
-                      },
-
-                      child: ProductCard(
-                        title: "Crispy burger",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/burger1.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy burger",
-                              image: 'assets/images/burger1.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
-                          );
-                        },
-                      ),
+                    const Text(
+                      "Popular",
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
+                    const SizedBox(height: 12),
 
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                    /// 🔥 Food Items
+                    Expanded(
+                      child: GridView.builder(
+                        itemCount: foodItems.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 13,
+                          crossAxisSpacing: 13,
+                          childAspectRatio: 0.72,
+                        ),
+                        itemBuilder: (context, index) {
+                          final item = foodItems[index];
 
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const PizzaDetailscreen(),
-                          ),
-                        );
-                      },
+                          return ProductCard(
+                            title: item['name'],
+                            rating: "5.0",
+                            price: item['price'].toString(),
+                            imageUrl: item['image'] ?? '',
+                            onAdd: () {
+                              addToCart(
+                                CartItem(
+                                  title: item['name'],
+                                  image: item['image'] ?? '',
+                                  price: double.parse(
+                                      item['price'].toString()),
+                                ),
+                              );
 
-                      child: ProductCard(
-                        title: "Crispy Pizza",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/pizza.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy Pizza",
-                              image: 'assets/images/pizza.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
-
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const DetailsScreen(),
-                          ),
-                        );
-                      },
-
-                      child: ProductCard(
-                        title: "Crispy 2 burger",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/burger2.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy 2 burger",
-                              image: 'assets/images/burger2.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
-
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ChickenDetailscreen(),
-                          ),
-                        );
-                      },
-
-                      child: ProductCard(
-                        title: "Chicken",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/chicken.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy Pizza",
-                              image: 'assets/images/pizza.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
-
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const FriesDetailscreen(),
-                          ),
-                        );
-                      },
-
-                      child: ProductCard(
-                        title: "Crispy Fries",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/fries.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy Fries",
-                              image: 'assets/images/fries.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
-
-                      /// 👉 CARD TAP → DETAILS SCREEN
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const PizzaDetailscreen(),
-                          ),
-                        );
-                      },
-
-                      child: ProductCard(
-                        title: "Crispy Pizza",
-                        rating: "5.0",
-                        price: "1500",
-                        image: 'assets/images/pizza.png',
-
-                        /// ➕ PLUS BUTTON ACTION
-                        onAdd: () {
-                          addToCart(
-                            CartItem(
-                              title: "Crispy Pizza",
-                              image: 'assets/images/pizza.png',
-                              price: 1500, // double
-                            ),
-                          );
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MyOrderScreen(cartItems: cartItems),
-                            ),
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      MyOrderScreen(cartItems: cartItems),
+                                ),
+                              );
+                            },
                           );
                         },
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -479,9 +183,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class CategoryChip extends StatelessWidget {
   final String title;
-  final TextStyle? style;
 
-  const CategoryChip({super.key, required this.title, this.style});
+  const CategoryChip({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -493,7 +196,8 @@ class CategoryChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       alignment: Alignment.center,
-      child: Text(title, style: style ?? const TextStyle(color: Colors.green)),
+      child:
+          Text(title, style: const TextStyle(color: Colors.green)),
     );
   }
 }
@@ -502,7 +206,7 @@ class ProductCard extends StatelessWidget {
   final String title;
   final String rating;
   final String price;
-  final String image;
+  final String imageUrl;
   final VoidCallback onAdd;
 
   const ProductCard({
@@ -510,7 +214,7 @@ class ProductCard extends StatelessWidget {
     required this.title,
     required this.rating,
     required this.price,
-    required this.image,
+    required this.imageUrl,
     required this.onAdd,
   });
 
@@ -532,7 +236,19 @@ class ProductCard extends StatelessWidget {
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Expanded(child: Center(child: Image.asset(image))),
+
+        Expanded(
+  child: Image.network(
+  "http://localhost:8000/storage/images/20260211071417.png",
+  fit: BoxFit.cover,
+),
+
+    
+),
+
+
+
+
           const SizedBox(height: 8),
           Row(
             children: [
@@ -545,23 +261,11 @@ class ProductCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(price, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(price,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               InkWell(
-                onTap: () {
-                  CartItem(
-                    title: "Cheese Burger",
-                    image: "assets/images/burger1.png",
-                    price: 2.55,
-                  );
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => MyOrderScreen(cartItems: []),
-                    ),
-                  );
-                },
-                child: Icon(Icons.add),
+                onTap: onAdd,
+                child: const Icon(Icons.add),
               ),
             ],
           ),
